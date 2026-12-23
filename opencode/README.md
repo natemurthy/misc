@@ -30,7 +30,7 @@ schema: `agents`, `commands`, `permissions` as an ordered rule list).
 ./install.sh --dry-run          # preview
 ./install.sh                    # global OpenCode config
 ./install.sh --share-rules      # optional: same AGENTS.md for all four tools
-opencode auth login openai      # pick "Sign in with ChatGPT"
+opencode auth login openai      # pick "API key"
 opencode auth list              # should show Anthropic, Gemini API key, OpenAI
 ```
 

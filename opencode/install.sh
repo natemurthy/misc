@@ -53,4 +53,4 @@ fi
 if ! command -v opencode >/dev/null 2>&1; then
   echo "note     opencode is not on PATH in this shell (expected at ~/.opencode/bin)"
 fi
-echo "next     opencode auth login openai   # choose 'Sign in with ChatGPT', needed for the codex agent"
+echo "next     opencode auth login openai   # choose 'API key', needed for the codex agent"

@@ -25,7 +25,7 @@
       "color": "#D97757"
     },
     "codex": {
-      "description": "GPT-6 Luna via ChatGPT sign-in. The default for any OpenAI subagent request.",
+      "description": "GPT-6 Luna (OpenAI API key). The default for any OpenAI subagent request.",
       "mode": "subagent",
       "model": "openai/gpt-6-luna",
       "color": "#10A37F"
