@@ -1,8 +1,8 @@
 # opencode
 
-> [OpenCode](https://opencode.ai) is an open-source AI coding agent for the terminal that works with many model
-> providers, so you get the models behind Claude Code (Anthropic), Codex (OpenAI), and Antigravity (Google) in one
-> TUI/CLI and can switch between or compare them without juggling three separate tools.
+> [OpenCode](https://opencode.ai) (👈🏾 download here) is an open-source AI coding agent for the terminal that works with
+> many model providers, so you get the models behind Claude Code (Anthropic), Codex (OpenAI), and Antigravity (Google)
+> in one TUI/CLI and can switch between or compare them without juggling three separate tools.
 
 This subdir holds an OpenCode config that lines up with the Claude Code, Codex, and Antigravity setups on this
 machine, so all three vendors' models are usable from one session. Written against OpenCode v2.6.6 (the v2 config
