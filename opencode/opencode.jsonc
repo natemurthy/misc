@@ -1,0 +1,101 @@
+// OpenCode (v2 schema) config that mirrors the Claude Code / Codex / Antigravity
+// setups on this machine. Live for sessions started in this directory; run
+// ./install.sh to symlink it to ~/.config/opencode/ and make it global.
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Default for the built-in build/plan agents. Same model as
+  // ~/.claude/settings.json ("claude-fable-5-2[1m]").
+  "model": "anthropic/claude-fable-5-2",
+  "default_agent": "build",
+  "update": "notify",
+
+  // One agent per vendor. mode "all" means each is both
+  //   - a primary agent you can switch the session to, and
+  //   - a subagent the other two can delegate to (see "commands" below).
+  // No `system` is set, so they share the stock coding prompt plus AGENTS.md.
+  "agents": {
+    "claude": {
+      "description": "Claude Fable 5.2 (Anthropic API key). Use for large refactors, long-context reading, and careful review.",
+      "mode": "all",
+      "model": "anthropic/claude-fable-5-2",
+      "color": "#D97757"
+    },
+    "codex": {
+      "description": "GPT-6 Luna via ChatGPT sign-in, the same model Codex CLI defaults to. Use for a second implementation or an independent bug hunt.",
+      "mode": "all",
+      "model": "openai/gpt-6-luna",
+      "color": "#10A37F"
+    },
+    "gemini": {
+      "description": "Gemini 4 Hydrogen (Gemini API key), the same model Antigravity CLI is set to. Use for very large context sweeps and a third opinion.",
+      "mode": "all",
+      "model": "google/gemini-4-hydrogen",
+      "color": "#4285F4"
+    }
+  },
+
+  // /claude, /codex, /gemini hand a prompt to that vendor's model in a
+  // background child session without leaving the current one.
+  // /panel asks the current model to fan the same question out to all three.
+  "commands": {
+    "claude": {
+      "description": "Delegate to Claude in a child session",
+      "agent": "claude",
+      "subagent": true,
+      "template": "$ARGUMENTS"
+    },
+    "codex": {
+      "description": "Delegate to Codex/GPT in a child session",
+      "agent": "codex",
+      "subagent": true,
+      "template": "$ARGUMENTS"
+    },
+    "gemini": {
+      "description": "Delegate to Gemini in a child session",
+      "agent": "gemini",
+      "subagent": true,
+      "template": "$ARGUMENTS"
+    },
+    "panel": {
+      "description": "Ask all three vendors the same question and reconcile",
+      "template": "Launch the `claude`, `codex`, and `gemini` subagents in parallel with the task below, word for word. Skip the one that matches the model you are running on and answer that part yourself. When they return, report where they agree, where they disagree, and which answer you would act on and why.\n\nTask: $ARGUMENTS"
+    }
+  },
+
+  // OpenCode's base policy is allow-everything (ask on .env reads), which is
+  // close to Claude Code's auto mode. These rules add the guard rails that the
+  // Claude autoMode environment notes describe. Last matching rule wins.
+  "permissions": [
+    // Outward-facing or hard to undo
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
+
+    // Anything that names a production target
+    { "action": "shell", "resource": "*prod*", "effect": "ask" },
+    { "action": "edit", "resource": "*prod*", "effect": "ask" },
+
+    // Cloud and cluster mutations
+    { "action": "shell", "resource": "gcloud * delete *", "effect": "ask" },
+    { "action": "shell", "resource": "gsutil rm *", "effect": "ask" },
+    { "action": "shell", "resource": "gcloud storage rm *", "effect": "ask" },
+    { "action": "shell", "resource": "kubectl apply *", "effect": "ask" },
+    { "action": "shell", "resource": "kubectl delete *", "effect": "ask" },
+    { "action": "shell", "resource": "helm upgrade *", "effect": "ask" },
+    { "action": "shell", "resource": "terraform apply *", "effect": "ask" },
+    { "action": "shell", "resource": "terraform destroy *", "effect": "ask" },
+
+    // Secrets
+    { "action": "read", "resource": "*.envrc", "effect": "ask" },
+    { "action": "read", "resource": "*DO-NOT-COMMIT*", "effect": "ask" },
+    { "action": "edit", "resource": "*.env", "effect": "ask" },
+
+    // Other tools' credential stores are never needed by a coding session
+    { "action": "read", "resource": "*/.codex/auth.json", "effect": "deny" },
+    { "action": "read", "resource": "*/.local/share/opencode/auth.json", "effect": "deny" },
+    { "action": "read", "resource": "*/.ssh/*", "effect": "deny" }
+  ]
+}
