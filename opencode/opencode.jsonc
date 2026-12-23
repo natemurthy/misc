@@ -14,6 +14,11 @@
   //   - a subagent the other two can delegate to (see "commands" below).
   // No `system` is set, so they share the stock coding prompt plus AGENTS.md.
   "agents": {
+    // Built-in plan agent: only the model is overridden; it keeps its stock
+    // prompt and no-edit permissions. Build follows the top-level "model".
+    "plan": {
+      "model": "anthropic/claude-fable-5-2"
+    },
     "claude": {
       "description": "Claude Fable 5.2 (Anthropic API key). Use for large refactors, long-context reading, and careful review.",
       "mode": "all",
