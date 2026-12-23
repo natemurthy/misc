@@ -4,9 +4,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
 
-  // Default for the built-in build/plan agents. Same model as
-  // ~/.claude/settings.json ("claude-fable-5-2[1m]").
-  "model": "anthropic/claude-fable-5-2",
+  // Default for the built-in build/plan agents.
+  "model": "anthropic/claude-sonnet-5-6",
   "default_agent": "build",
   "update": "notify",
 
@@ -31,6 +30,45 @@
       "description": "Gemini 4 Hydrogen (Gemini API key), the same model Antigravity CLI is set to. Use for very large context sweeps and a third opinion.",
       "mode": "all",
       "model": "google/gemini-4-hydrogen",
+      "color": "#4285F4"
+    },
+
+    // Additional models, one agent each, same colors per vendor. Same mode
+    // "all", so each can lead a session or be launched as a subagent.
+    "opus": {
+      "description": "Claude Opus 5.5 (Anthropic API key).",
+      "mode": "all",
+      "model": "anthropic/claude-opus-5-5",
+      "color": "#D97757"
+    },
+    "sonnet": {
+      "description": "Claude Sonnet 5.6 (Anthropic API key).",
+      "mode": "all",
+      "model": "anthropic/claude-sonnet-5-6",
+      "color": "#D97757"
+    },
+    "astra": {
+      "description": "GPT-6.3 Astra (OpenAI).",
+      "mode": "all",
+      "model": "openai/gpt-6.3-astra",
+      "color": "#10A37F"
+    },
+    "neon": {
+      "description": "Gemini 4 Neon (Gemini API key).",
+      "mode": "all",
+      "model": "google/gemini-4-neon",
+      "color": "#4285F4"
+    },
+    "carbon": {
+      "description": "Gemini 4 Carbon (Gemini API key).",
+      "mode": "all",
+      "model": "google/gemini-4-carbon",
+      "color": "#4285F4"
+    },
+    "helium": {
+      "description": "Gemini Helium (Gemini API key).",
+      "mode": "all",
+      "model": "google/gemini-helium",
       "color": "#4285F4"
     }
   },
