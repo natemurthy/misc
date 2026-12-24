@@ -1,5 +1,5 @@
 """
-Shared PyTorch pieces for the 2011-2018 solutions (NFQCA, DQN, DDPG, TRPO, PPO, SAC).
+Shared PyTorch pieces for solutions from 2011 onward.
 
 The 1983-1999 solutions are numpy only. From 2011 on the methods rely on
 automatic differentiation (second derivatives for TRPO, reparameterized

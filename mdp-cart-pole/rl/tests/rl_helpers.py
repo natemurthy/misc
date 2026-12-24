@@ -93,6 +93,7 @@ def evaluate(agent, episodes=10, seed=99, theta0_deg=None, x0=None, theta_limit_
             obs, r, term, trunc, _ = env.step(agent.act(obs))
             done = term or trunc
             total += r
+        agent.end_episode()  # frozen, so no learning: lets agents with a frame history drop it
         totals.append(total)
     return float(np.mean(totals))
 

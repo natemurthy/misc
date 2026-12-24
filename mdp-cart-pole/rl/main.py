@@ -1,5 +1,5 @@
 """
-CartPole RL simulator with live visualization: one MDP, six historical solutions.
+CartPole RL simulator with live visualization and a choice of learning algorithms.
 
 The environment (common/env.py) matches Gymnasium's CartPole-v1. The learner is
 chosen with --soln from the numbered directories, each of which holds a soln.py
@@ -21,9 +21,9 @@ implementing one approach from the reinforcement-learning lineage:
     2015_trpo                    Schulman et al.: trust region policy optimization
     2017_ppo                     Schulman et al.: proximal policy optimization
     2018_sac                     Haarnoja et al.: soft actor-critic
-    (NFQCA, PILCO and the 2013-2018 solutions need PyTorch; everything before is numpy only)
+    2026_jepa_ppo                Kenneweg et al., LeWM: PPO from pixels on a JEPA embedding
 
-Only numpy, matplotlib and tqdm are required.
+All solutions require numpy, matplotlib and tqdm. Solutions from 2011 onward also use PyTorch.
 
 Usage:
     # Training: learn a policy, save the best checkpoint to disk when done.
@@ -78,6 +78,7 @@ SOLUTIONS = [
     "2015_trpo",
     "2017_ppo",
     "2018_sac",
+    "2026_jepa_ppo",
 ]
 TORCH_SOLUTIONS = [s for s in SOLUTIONS if s >= "2011"]  # need PyTorch (2011 on)
 DEFAULT_SOLUTION = "1989_qlearning"
@@ -132,8 +133,8 @@ def parse_args(argv=None):
     p.add_argument(
         "--theta-limit", type=float, default=12.0, metavar="DEGREES",
         help="pole angle (absolute value) at which an episode terminates, in both modes. Default 12, "
-             "the standard task. Values above 12 are only accepted for solutions that read the raw "
-             "state (1986, 1992 and 1999 onward except 2013 DQN); the BOXES decoder and the grids are built for 12. The cart "
+             "the standard task. Values above 12 work with raw state or images (1986, 1992 and 1999 onward "
+             "except 2013 DQN); the BOXES decoder and the grids are built for 12. The cart "
              "cannot recover from more than about 34 degrees on the 2.4 m track regardless.",
     )
     p.add_argument(
@@ -165,7 +166,7 @@ def parse_args(argv=None):
         "are always drawn uniformly from [-0.05, 0.05]. Without these flags, position and angle "
         "are also drawn from [-0.05, 0.05] (in meters and radians respectively), as in Gymnasium. "
         "In train mode the start angle is instead drawn uniformly from +/- --theta-range degrees. "
-        "--theta-limit widens the failure angle for the solutions that read the raw state (1986, 1992, 1999 on, except DQN)."
+        "--theta-limit widens the failure angle for the solutions that read raw state or images."
     )
     args = p.parse_args(argv)
 
@@ -193,8 +194,7 @@ def parse_args(argv=None):
         p.error(f"--theta-limit={args.theta_limit} invalid; it is an absolute angle and must be positive")
     if args.theta_limit > 12 and args.agent != "random" and not load_solution(args.soln).Agent.supports_wide_angles:
         p.error(f"--theta-limit={args.theta_limit} is above 12 degrees, which {args.soln} does not support; "
-                f"only solutions that read the raw state do (1986_actor_critic_backprop, 1992_reinforce and "
-                f"every solution from 1999_qlearning_continuous on except 2013_dqn)")
+                "choose 1986_actor_critic_backprop, 1992_reinforce or a solution from 1999 onward except 2013_dqn")
     if args.theta_range is None:
         args.theta_range = args.theta_limit
     if not 0 <= args.theta_range <= args.theta_limit:
@@ -228,7 +228,7 @@ def make_agent(args):
     if training:
         try:
             return AgentCls(seed=args.seed, **args.hparams)
-        except TypeError as e:
+        except (TypeError, ValueError) as e:
             sys.exit(f"bad --hparam for {args.soln}: {e}")
     try:
         agent = AgentCls.load(args.model, seed=args.seed)

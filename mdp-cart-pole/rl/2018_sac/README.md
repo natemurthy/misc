@@ -4,7 +4,10 @@
 
 **Previous:** [2017 PPO](../2017_ppo/README.md)
 
-**Next:** end of the reinforcement-learning lineage. The hand-off to the optimal-control lineage is in [`../../oc/README.md`](../../oc/README.md): SAC's deterministic mean action is a graded force, directly comparable with linear state feedback and LQR on the same cart-pole system.
+**Next:** [2026 JEPA + PPO](../2026_jepa_ppo/README.md) learns the discrete policy from images.
+
+For the connection to [optimal control](../../oc/README.md), SAC's deterministic mean action is a graded force,
+directly comparable with linear state feedback and LQR on the same cart-pole system.
 
 ## References
 

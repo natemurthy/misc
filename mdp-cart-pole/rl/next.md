@@ -1,6 +1,8 @@
 # What to explore next: cart-pole in the RL literature, 2018 to present
 
-This file merges two AI-generated literature surveys of cart-pole work since 2018 (one from Gemini, one from Claude), de-duplicated and reorganized, and turns them into a rough plan for which methods to add to this directory next. The [lineage table](README.md#literary-history) currently ends at [2018 SAC](2018_sac/README.md); everything below is a candidate for what comes after it.
+This file merges two AI-generated literature surveys of cart-pole work since 2018 (one from Gemini, one from Claude)
+into a rough plan for what to add after [2018 SAC](2018_sac/README.md). The [lineage table](README.md#literary-history)
+now includes the pixel experiment, [2026 JEPA + PPO](2026_jepa_ppo/README.md).
 
 Provenance is marked per entry: **[G]** appeared only in the Gemini survey, **[C]** only in the Claude survey, **[G,C]** in both. A **✓** means the citation was checked against the primary source while assembling this file; entries without it are carried over from the surveys as written and should be verified before being relied on.
 
@@ -156,7 +158,7 @@ Cart-pole is the canonical example in both literatures, and this repository alre
 | Swing-up variant of `CartPoleEnv` | 2016-26 | Add `swingup=True`: pole starts hanging down, no angle termination, cosine-of-angle reward as in Duan et al. and the DeepMind Control Suite. Unlocks comparison with `rllab`, DMC, NFQ2.0, the DDPG swing-up papers and the 2026 zero-shot paper, and makes the LQR-plus-RL hybrid (2.8) a real experiment. Most later papers benchmark swing-up, not balance. | Medium |
 | `2017_es/` or `2019_wann/` | 2017-19 | Gradient-free baselines. ES is a few dozen numpy lines and, per Duan et al., competitive here. WANN is a good teaching example of how little cart-pole needs. | Low (ES), medium (WANN) |
 | `2021_decision_transformer/` | 2021 | Offline RL from trajectories logged by the existing agents (a mixed-quality dataset is free: log the 1989, 2013 and 2017 agents during training). Return-conditioned inference reproduces the W&B report cited by the Gemini survey. First sequence model in the lineage. | Medium |
-| Pixel observations plus `2021_drqv2/`, `2023_dreamerv3/` or `2025_jepa/` | 2020-25 | Render the cart to a small image and learn from it. Expensive on CPU, needs a renderer decoupled from matplotlib, and most of the interesting result (augmentation closes the pixel-state gap) is about vision rather than control. Of the three, JEPA is the cheapest to try first: its policy is the existing [`2017_ppo/`](2017_ppo/README.md) agent on a 64-dimensional embedding, the encoder can be a small CNN instead of the paper's vision transformer at this image size, and its 100k-step budget is within reach on a CPU. The comparison worth running is JEPA against DreamerV3 on the same frames: predict the embedding or reconstruct the pixels. Defer the other two unless there is a GPU. | High (medium for JEPA alone) |
+| Pixel observations plus `2021_drqv2/` or `2023_dreamerv3/` | 2020–26 | [JEPA + PPO](2026_jepa_ppo/README.md) now provides the image renderer, a small CNN and a PPO baseline on the same frames. Reuse the images to compare with DrQ-v2 or DreamerV3. | High |
 | Domain randomization plus hardware | 2025-26 | Only worth doing with a physical rig. The Phase 1 robustness evaluation captures the simulation half. | High |
 
 ### Deferred
@@ -170,7 +172,8 @@ Cart-pole is the canonical example in both literatures, and this repository alre
 1. `2018_td3/`, `2018_qrdqn/`, multi-seed protocol, robustness evaluation.
 2. `2018_pets/`, `2019_mbpo/`; write the hand-off to `oc/` MPC.
 3. `2018_viper/`, `2019_cbf_shield/`, attribution script; then `2022_spaql_ts/` and symbolic regression.
-4. Swing-up environment, then whichever of ES, Decision Transformer or the hybrid LQR+RL swing-up is most useful at that point. If pixels are ever added, start with `2025_jepa/` on top of the PPO agent and compare with DreamerV3.
+4. Swing-up environment, then whichever of ES, Decision Transformer or the hybrid LQR+RL swing-up is most useful.
+   For pixels, compare [JEPA + PPO](2026_jepa_ppo/README.md) with DreamerV3.
 
 ## 4. What the two surveys disagreed on or got wrong
 

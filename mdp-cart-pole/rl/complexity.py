@@ -6,9 +6,10 @@ For each directory in main.SOLUTIONS:
   branches        cyclomatic-style count of decision points in soln.py
                   (1 + if / for / while / ternary / boolean operator / except / comprehension)
   shared SLOC     source lines of the common/ modules the solution depends on
-                  (env, agent and features for all; deep for the PyTorch solutions)
+                  (env and agent for all, features for state inputs, deep for PyTorch)
   network arch    the neural networks the agent trains, read off the constructed agent: layer
-                  widths of each torch nn.Linear chain or hand-written numpy W1/W2 pair; '-' if none
+                  widths of each torch nn.Linear chain or hand-written numpy W1/W2 pair, with
+                  descriptions for the Gaussian process and convolutional encoder
   learned params  total size of the arrays returned by Agent.state_dict() at default settings
   hyperparams     number of entries in Agent.hparams()
 
@@ -113,10 +114,11 @@ def network_architecture(agent):
     return f"MLP ({', '.join(sorted(acts))}): " + ", ".join(parts)
 
 
-# Learners that are differentiated with PyTorch but are not neural networks, so the layer-width
-# extraction above finds nothing; described by hand so the cell explains itself instead of reading "-".
-NON_NETWORK_LEARNERS = {
+# Describe the architectures that cannot be summarized by a chain of linear layers.
+DESCRIBED_LEARNERS = {
     "2011_pilco": "GP dynamics model + 5-parameter linear controller",
+    "2026_jepa_ppo": "CNN encoder (relu): 3 × 32 × 100 image stack to 64; MLP (relu): predictor 66 × 64 × 64; "
+                     "MLP (tanh): pi 64 × 64 × 2, vf 64 × 64 × 1",
 }
 
 
@@ -138,7 +140,7 @@ def measure(soln):
         "shared_sloc": shared,
         "shared_modules": deps,
         "total_sloc": own + shared,
-        "network_architecture": NON_NETWORK_LEARNERS.get(soln) or network_architecture(agent),
+        "network_architecture": DESCRIBED_LEARNERS.get(soln) or network_architecture(agent),
         "learned_params": int(sum(int(v.size) for v in agent.state_dict().values())),
         "hyperparams": len(agent.hparams()),
         "continuous_actions": bool(getattr(agent, "continuous_actions", False)),

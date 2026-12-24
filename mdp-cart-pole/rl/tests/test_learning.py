@@ -42,6 +42,7 @@ BUDGET = {
     "2015_trpo": 600,
     "2017_ppo": 500,
     "2018_sac": 400,
+    "2026_jepa_ppo": 165,  # ~7,700 pixel transitions on seed 0, before long episodes make this test expensive
 }
 
 

@@ -119,6 +119,7 @@ def run_job(job):
                     obs, _, term, trunc, _ = eval_env.step(agent.act(obs))
                     done = term or trunc
                     n += 1
+                agent.end_episode()  # frozen, so no learning: lets agents with a frame history drop it
                 totals.append(n)
         evals[str(deg)] = float(np.mean(totals))
 
