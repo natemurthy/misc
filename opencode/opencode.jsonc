@@ -1,0 +1,142 @@
+// OpenCode (v2 schema) config that mirrors the Claude Code / Codex / Antigravity setups on this machine. Live for
+// sessions started in this directory; run ./install.sh to symlink it to ~/.config/opencode/ and make it global.
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Default for new parent sessions on the built-in build agent; plan overrides it below.
+  "model": "anthropic/claude-opus-5-6",
+  "default_agent": "build",
+  "update": "notify",
+
+  // Two agents per vendor:
+  //   - claude, codex, gemini: cheaper models, subagent only (see "commands" below).
+  //   - opus, astra, neon: the models for parent sessions.
+  // No `system` is set, so they share the stock coding prompt plus AGENTS.md.
+  "agents": {
+    // Built-in plan agent: only the model is overridden; it keeps its stock prompt and no-edit permissions. Build
+    // follows the top-level "model".
+    "plan": {
+      "model": "anthropic/claude-fable-5-2"
+    },
+    "claude": {
+      "description": "Claude Haiku 5.5 (Anthropic API key). The default for any Claude subagent request.",
+      "mode": "subagent",
+      "model": "anthropic/claude-haiku-5-5",
+      "color": "#D97757"
+    },
+    "codex": {
+      "description": "GPT-6 Luna (OpenAI API key). The default for any OpenAI subagent request.",
+      "mode": "subagent",
+      "model": "openai/gpt-6-luna",
+      "color": "#10A37F"
+    },
+    "gemini": {
+      "description": "Gemini Helium (Gemini API key). The default for any Gemini subagent request.",
+      "mode": "subagent",
+      "model": "google/gemini-helium",
+      "color": "#4285F4"
+    },
+
+    // Additional models, one agent each, same colors per vendor. mode "all", so each can lead a session or be
+    // launched as a subagent by name.
+    "opus": {
+      "description": "Claude Opus 5.6 (Anthropic API key). For parent sessions.",
+      "mode": "all",
+      "model": "anthropic/claude-opus-5-6",
+      "color": "#D97757"
+    },
+    "sonnet": {
+      "description": "Claude Sonnet 5.6 (Anthropic API key).",
+      "mode": "all",
+      "model": "anthropic/claude-sonnet-5-6",
+      "color": "#D97757"
+    },
+    "astra": {
+      "description": "GPT-6.3 Astra, max effort (OpenAI). For parent sessions.",
+      "mode": "all",
+      "model": "openai/gpt-6.3-astra#max",
+      "color": "#10A37F"
+    },
+    "neon": {
+      "description": "Gemini 4 Neon, xhigh effort (Gemini API key). For parent sessions.",
+      "mode": "all",
+      "model": "google/gemini-4-neon#xhigh",
+      "color": "#4285F4"
+    },
+    "carbon": {
+      "description": "Gemini 4 Carbon (Gemini API key).",
+      "mode": "all",
+      "model": "google/gemini-4-carbon",
+      "color": "#4285F4"
+    },
+    "helium": {
+      "description": "Gemini Helium (Gemini API key).",
+      "mode": "all",
+      "model": "google/gemini-helium",
+      "color": "#4285F4"
+    }
+  },
+
+  // /claude, /codex, /gemini hand a prompt to that vendor's model in a background child session without leaving the
+  // current one.
+  // /panel asks the current model to fan the same question out to all three.
+  "commands": {
+    "claude": {
+      "description": "Delegate to Claude in a child session",
+      "agent": "claude",
+      "subagent": true,
+      "template": "$ARGUMENTS"
+    },
+    "codex": {
+      "description": "Delegate to Codex/GPT in a child session",
+      "agent": "codex",
+      "subagent": true,
+      "template": "$ARGUMENTS"
+    },
+    "gemini": {
+      "description": "Delegate to Gemini in a child session",
+      "agent": "gemini",
+      "subagent": true,
+      "template": "$ARGUMENTS"
+    },
+    "panel": {
+      "description": "Ask all three vendors the same question and reconcile",
+      "template": "Launch the `claude`, `codex`, and `gemini` subagents in parallel with the task below, word for word. Skip the one that matches the model you are running on and answer that part yourself. When they return, report where they agree, where they disagree, and which answer you would act on and why.\n\nTask: $ARGUMENTS"
+    }
+  },
+
+  // OpenCode's base policy is allow-everything (ask on .env reads), which is close to Claude Code's auto mode. These
+  // rules add the guard rails that the Claude autoMode environment notes describe. Last matching rule wins.
+  "permissions": [
+    // Outward-facing or hard to undo
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
+
+    // Anything that names a production target
+    { "action": "shell", "resource": "*prod*", "effect": "ask" },
+    { "action": "edit", "resource": "*prod*", "effect": "ask" },
+
+    // Cloud and cluster mutations
+    { "action": "shell", "resource": "gcloud * delete *", "effect": "ask" },
+    { "action": "shell", "resource": "gsutil rm *", "effect": "ask" },
+    { "action": "shell", "resource": "gcloud storage rm *", "effect": "ask" },
+    { "action": "shell", "resource": "kubectl apply *", "effect": "ask" },
+    { "action": "shell", "resource": "kubectl delete *", "effect": "ask" },
+    { "action": "shell", "resource": "helm upgrade *", "effect": "ask" },
+    { "action": "shell", "resource": "terraform apply *", "effect": "ask" },
+    { "action": "shell", "resource": "terraform destroy *", "effect": "ask" },
+
+    // Secrets
+    { "action": "read", "resource": "*.envrc", "effect": "ask" },
+    { "action": "read", "resource": "*DO-NOT-COMMIT*", "effect": "ask" },
+    { "action": "edit", "resource": "*.env", "effect": "ask" },
+
+    // Other tools' credential stores are never needed by a coding session
+    { "action": "read", "resource": "*/.codex/auth.json", "effect": "deny" },
+    { "action": "read", "resource": "*/.local/share/opencode/auth.json", "effect": "deny" },
+    { "action": "read", "resource": "*/.ssh/*", "effect": "deny" }
+  ]
+}
