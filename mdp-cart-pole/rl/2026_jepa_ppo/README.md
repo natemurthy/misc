@@ -2,10 +2,11 @@
 
 **Previous:** [2018 SAC](../2018_sac/README.md) · **Policy reference:** [2017 PPO](../2017_ppo/README.md)
 
-PPO learns to push left or right from the reward for staying upright. A joint-embedding predictive architecture
-(JEPA) gives the image encoder a second task: given the current image history and the chosen action, predict
-the embedding of the next image history. Both tasks train the same encoder. At inference, the encoder and actor
-alone choose the action.
+In the 2017 PPO paper, the agent learns to push left or right by directly observing physical state variables and
+maximizing its reward. With JEPA, the agent instead learns through observation from images of the carte pole as the
+pixels on the screen change, and so JEPA introduces an image encoder with the task: given the current image history and
+the chosen action, predict the embedding of the image rollout. Both tasks train the same encoder. At inference, the
+encoder and actor (using PPO) alone choose the action.
 
 This example combines the 2025 [JEPA for RL][jepa] CartPole experiment with the 2026 [LeWM training loss][lewm]
 from `stable-worldmodel`. It uses the local environment and PPO training loop. All data comes from the current
