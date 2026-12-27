@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "session": {
+    "sidebar": "hide"
+  },
+  // Shift+Left and Shift+Right replace prompt text selection with agent cycling.
+  "keybinds": {
+    "input.select.left": false,
+    "input.select.right": false,
+    "agent.cycle": ["shift+tab", "shift+right"],
+    "agent.cycle.reverse": "shift+left"
+  }
+}

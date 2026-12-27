@@ -1,7 +1,7 @@
 #!/bin/sh
 # Symlink this directory's OpenCode config into the global location.
 #
-#   ./install.sh                 link opencode.jsonc + AGENTS.md into ~/.config/opencode
+#   ./install.sh                 link opencode.jsonc, cli.json and AGENTS.md into ~/.config/opencode
 #   ./install.sh --share-rules   also link AGENTS.md as the global rules file for
 #                                Claude Code, Codex, and Gemini/Antigravity
 #   ./install.sh --dry-run       print what would happen (combine with the above)
@@ -42,6 +42,7 @@ link() {
 
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}/opencode
 link "$here/opencode.jsonc" "$cfg/opencode.jsonc"
+link "$here/cli.json" "$cfg/cli.json"
 link "$here/AGENTS.md" "$cfg/AGENTS.md"
 
 if [ "$share" -eq 1 ]; then
