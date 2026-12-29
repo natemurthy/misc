@@ -8,6 +8,24 @@
   "default_agent": "general",
   "update": "notify",
 
+  // Raised from the catalog's 432k (Claude) and 272k input (Astra) so these compact later: at about 850k and 784k
+  // instead of 367k and 231k. Astra requests over 272k input tokens cost 2x for input and 1.5x for output. The README
+  // appendix says why the other models keep their defaults.
+  "providers": {
+    "anthropic": {
+      "models": {
+        "claude-fable-5-2": { "limit": { "context": 1000000 } },
+        "claude-opus-5-6": { "limit": { "context": 1000000 } },
+        "claude-sonnet-5-6": { "limit": { "context": 1000000 } }
+      }
+    },
+    "openai": {
+      "models": {
+        "gpt-6.3-astra": { "limit": { "context": 1050000, "input": 922000 } }
+      }
+    }
+  },
+
   // Vendor defaults:
   //   - claude, codex, gemini: cheaper models, subagent only (see "commands" below).
   //   - opus, astra, neon: the models for parent sessions.
@@ -53,75 +71,74 @@
     },
 
     // Pareto efficient frontier models in order of high cost-performance to lowest on the curve.
-    // Agents with mode "all" can lead a session or run as subagents by name.
+    // Agents with mode "all" can lead a (parent) session or run as subagents by name.
     "fable": {
-      "description": "Claude Fable 5.2, max effort. For general parent sessions.",
+      "description": "Claude Fable 5.2, max effort",
       "mode": "all",
       "model": "anthropic/claude-fable-5-2#max",
       "color": "#D97757"
     },
     "astra-max": {
-      "description": "GPT-6.3 Astra, max effort. For parent sessions.",
+      "description": "GPT-6.3 Astra, max effort",
       "mode": "all",
       "model": "openai/gpt-6.3-astra#max",
       "color": "#10A37F"
     },
     "opus": {
-      "description": "Claude Opus 5.6, high effort. For parent sessions.",
+      "description": "Claude Opus 5.6, high effort",
       "mode": "all",
       "model": "anthropic/claude-opus-5-6#high",
       "color": "#D97757"
     },
-    "neon": {
-      "description": "Gemini 4 Neon, extra high effort. For parent sessions.",
+    "sonnet": {
+      "description": "Claude Sonnet 5.6, max effort (near frontier)", 
       "mode": "all",
-      "model": "google/gemini-4-neon#xhigh",
+      "model": "anthropic/claude-sonnet-5-6#max", // Dec 28: slightly below curve: near 'Opus 5.6, high' today
+      "color": "#D97757"
+    },
+    "neon": {
+      "description": "Gemini 4 Neon, xhigh effort (near frontier)",
+      "mode": "all",
+      "model": "google/gemini-4-neon#xhigh", // Dec 28: slightly below curve: near 'Opus 5.6, high' today
       "color": "#4285F4"
     },
     "carbon": {
-      "description": "Gemini 4 Carbon, high effort.",
+      "description": "Gemini 4 Carbon, high effort",
       "mode": "all",
       "model": "google/gemini-4-carbon#high",
       "color": "#4285F4"
     },
+    "helium": {
+      "description": "Gemini Helium, xhigh effort (near frontier)",
+      "mode": "all",
+      "model": "google/gemini-helium#xhigh", // Dec 28: slightly below curve: near 'GPT-6.3 Astra, medium' today
+      "color": "#4285F4"
+    },
     "astra-medium": {
-      "description": "GPT-6.3 Astra, medium effort (OpenAI). For parent sessions.",
+      "description": "GPT-6.3 Astra, medium effort",
       "mode": "all",
       "model": "openai/gpt-6.3-astra#medium",
       "color": "#10A37F"
     },
     "terra": {
-      "description": "GPT-6.1 Terra, medium effort (OpenAI). For parent sessions.",
+      "description": "GPT-6.1 Terra, medium effort",
       "mode": "all",
       "model": "openai/gpt-6.1-terra#medium",
       "color": "#10A37F"
     },
     "haiku": {
-      "description": "Claude Haiku 5.5, high effort effort (Anthropic API key).",
+      "description": "Claude Haiku 5.5, high effort",
       "mode": "all",
       "model": "anthropic/claude-haiku-5-5#high",
       "color": "#D97757"
     },
     "luna": {
-      "description": "GPT-6 Luna, low effort (OpenAI). For parent sessions.",
+      "description": "GPT-6 Luna, low effort",
       "mode": "all",
       "model": "openai/gpt-6-luna#low",
       "color": "#10A37F"
-    },
-
-    // Somewhat less capable models below slightly below the frontier curve.
-    "sonnet": {
-      "description": "Claude Sonnet 5.6, max effort (near Opus 5.6, high effort today)",
-      "mode": "all",
-      "model": "anthropic/claude-sonnet-5-6#max",
-      "color": "#D97757"
-    },
-    "helium": {
-      "description": "Gemini Helium, xhigh effort (near GPT-6.3 Atra, medium effort today)",
-      "mode": "all",
-      "model": "google/gemini-helium#xhigh",
-      "color": "#4285F4"
     }
+    
   },
 
   // /claude, /codex, /gemini hand a prompt to that vendor's model in a background child session without leaving the

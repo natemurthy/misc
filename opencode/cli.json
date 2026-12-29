@@ -7,6 +7,8 @@
   "keybinds": {
     "input.select.left": false,
     "input.select.right": false,
+    "session.tab.previous": "ctrl+shift+left",
+    "session.tab.next": "ctrl+shift+right",
     "agent.cycle": ["shift+tab", "shift+right"],
     "agent.cycle.reverse": "shift+left"
   }
