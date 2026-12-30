@@ -38,105 +38,124 @@
       "model": "openai/gpt-6.3-astra#medium"
     },
 
-    "build": {
-    //   "model": "openai/gpt-6.3-astra#medium"
-      "hidden": true 
-    },
-    "plan": {
-    //   "model": "anthropic/claude-fable-5-2#max"
-      "hidden": true
-    },
-    // "explore": {
-    //   "model": "anthropic/claude-fable-5-2#max"
-    // },
+    "build": { "hidden": true },
+    "plan": { "hidden": true },
 
-    // Panel model keys and models for 'subagent' mode
+    // Panel models (selected for /panel prompts) and models for 'subagent' mode
     "codex": {
-      "description": "GPT-6.3 Astra, max effort . The GPT model selected for /panel prompts.",
+      "description": "GPT-6.3 Astra (max effort)",
       "mode": "subagent",
       "model": "openai/gpt-6.3-astra#max",
       "color": "#10A37F"
     },
     "claude": {
-      "description": "Claude Opus 5.6, high effort. The Claude model selected for /panel prompts.",
+      "description": "Claude Opus 5.6 (high)",
       "mode": "subagent",
       "model": "anthropic/claude-opus-5-6#high",
       "color": "#D97757"
     },
     "gemini": {
-      "description": "Gemini 4 Neon, xhigh effort. The Gemini model selected for /panel prompts.",
+      "description": "Gemini 4 Neon (xhigh)",
       "mode": "subagent",
       "model": "google/gemini-4-neon#xhigh",
       "color": "#4285F4"
     },
 
-    // Pareto efficient frontier models in order of high cost-performance to lowest on the curve.
-    // Agents with mode "all" can lead a (parent) session or run as subagents by name.
+    // Pareto efficient frontier models in order of best to worst time-performance on the curve
+    // available from https://arena.ai/leaderboard. I refer to these as "Tier 1". The tier which
+    // preserves similar time-performance pattern but one level below the frontier and at lower
+    // cost I refer to as "Tier 2". Agents with mode "all" can lead a (parent) session or run as
+    // subagents by name.
+
+    // Tier 1 models
     "fable": {
-      "description": "Claude Fable 5.2, max effort",
+      "description": "Tier 1: Claude Fable 5.2 (max effort)",
       "mode": "all",
       "model": "anthropic/claude-fable-5-2#max",
       "color": "#D97757"
     },
     "astra-max": {
-      "description": "GPT-6.3 Astra, max effort",
+      "description": "Tier 1: GPT-6.3 Astra (max)",
       "mode": "all",
       "model": "openai/gpt-6.3-astra#max",
       "color": "#10A37F"
     },
     "opus": {
-      "description": "Claude Opus 5.6, high effort",
+      "description": "Tier 1: Claude Opus 5.6 (high)",
       "mode": "all",
       "model": "anthropic/claude-opus-5-6#high",
       "color": "#D97757"
     },
-    "sonnet": {
-      "description": "Claude Sonnet 5.6, max effort (near frontier)", 
-      "mode": "all",
-      "model": "anthropic/claude-sonnet-5-6#max", // Dec 28: slightly below curve: near 'Opus 5.6, high' today
-      "color": "#D97757"
-    },
-    "neon": {
-      "description": "Gemini 4 Neon, xhigh effort (near frontier)",
-      "mode": "all",
-      "model": "google/gemini-4-neon#xhigh", // Dec 28: slightly below curve: near 'Opus 5.6, high' today
-      "color": "#4285F4"
-    },
-    "carbon": {
-      "description": "Gemini 4 Carbon, high effort",
-      "mode": "all",
-      "model": "google/gemini-4-carbon#high",
-      "color": "#4285F4"
-    },
-    "helium": {
-      "description": "Gemini Helium, xhigh effort (near frontier)",
-      "mode": "all",
-      "model": "google/gemini-helium#xhigh", // Dec 28: slightly below curve: near 'GPT-6.3 Astra, medium' today
-      "color": "#4285F4"
-    },
     "astra-medium": {
-      "description": "GPT-6.3 Astra, medium effort",
+      "description": "Tier 1: GPT-6.3 Astra (medium)",
       "mode": "all",
       "model": "openai/gpt-6.3-astra#medium",
       "color": "#10A37F"
     },
     "terra": {
-      "description": "GPT-6.1 Terra, medium effort",
+      "description": "Tier 1: GPT-6.1 Terra (medium)",
       "mode": "all",
       "model": "openai/gpt-6.1-terra#medium",
       "color": "#10A37F"
     },
-    "haiku": {
-      "description": "Claude Haiku 5.5, high effort",
+
+    // Tier 2 models, one level below the time-performance frontier curve
+    "opus-5-5": {
+      "description": "Tier 2: Claude Opus 5.5 (max effort)",
       "mode": "all",
-      "model": "anthropic/claude-haiku-5-5#high",
+      "model": "anthropic/claude-opus-5-5#max", // Dec 30: nearest 'Fable 5.2, max' as of this writing
+      "color": "#D97757"
+    },
+    "sonnet": {
+      "description": "Tier 2: Claude Sonnet 5.6, (max)", 
+      "mode": "all",
+      "model": "anthropic/claude-sonnet-5-6#max",  // Dec 30: nearest 'GPT-6.3 Astra, max'
+      "color": "#D97757"
+    }, 
+    "helium": {
+      "description": "Tier 2: Gemini Helium (xhigh)",
+      "mode": "all",
+      "model": "google/gemini-helium#xhigh", // Dec 30: nearest 'GPT-6.3 Astra, medium'
+      "color": "#4285F4"
+    },
+    "sonnet-5-5": {
+      "description": "Tier 2: Claude Sonnet 5.5 (high)", 
+      "mode": "all",
+      "model": "anthropic/claude-sonnet-5-5#high",  // Dec 30: nearest 'GPT-6.3 Astra, medium'
+      "color": "#D97757"
+    },
+    "haiku": {
+      "description": "Tier 2: Claude Haiku 5.5 (high)",
+      "mode": "all",
+      "model": "anthropic/claude-haiku-5-5#high", // Dec 30: nearest 'GPT-6.1 Terra, medium'
       "color": "#D97757"
     },
     "luna": {
-      "description": "GPT-6 Luna, low effort",
+      "description": "Tier 2: GPT-6 Luna (medium)",
       "mode": "all",
-      "model": "openai/gpt-6-luna#low",
+      "model": "openai/gpt-6-luna#medium",
       "color": "#10A37F"
+    },
+    "luna-low": {
+      "description": "Tier 2: GPT-6 Luna (low)",
+      "mode": "all",
+      "model": "openai/gpt-6-luna#low", // 3x cheaper and faster than 'GPT-6 Luna, medium'
+      "color": "#10A37F"
+    },
+
+    // Tier 3: others models that have decent cost-performance on the frontier, but undesirable
+    // time-performance
+    "neon": {
+      "description": "Tier 3: Gemini 4 Neon (xhigh effort)",
+      "mode": "all",
+      "model": "google/gemini-4-neon#xhigh", // Dec 30: 2.8x slower, 2.3x clostlier than 'Gemini Helium, xhigh'
+      "color": "#4285F4"
+    },
+    "carbon": {
+      "description": "Tier 3: Gemini 4 Carbon (high)",
+      "mode": "all",
+      "model": "google/gemini-4-carbon#high", // Dec 30: 3.4x slower, 1.6x clostlier than 'Gemini Helium, xhigh'
+      "color": "#4285F4"
     }
     
   },
